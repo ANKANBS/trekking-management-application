@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Admin Dashboard</title>
+
+    <link rel="stylesheet" href="/static/style.css" />
+
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+      integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB"
+      crossorigin="anonymous"
+    />
+  </head>
+
+  <body>
+    <div id="main">
+      <nav class="navbar navbar-light bg-light">
+        <div class="container">
+          <span class="navbar-brand"> Trekking Management System </span>
+
+          <div class="d-flex align-items-center">
+            <form class="d-flex me-3" method="GET" action="/admin_search">
+              <input
+                class="form-control me-2"
+                type="search"
+                name="search"
+                placeholder="Search Trek, User or Staff"
+              />
+
+              <button class="btn btn-outline-success" type="submit">
+                Search
+              </button>
+            </form>
+
+            <span class="me-3"> Welcome, {{ this_user.username }} </span>
+
+            <a href="/logout" class="btn btn-secondary"> Back </a>
+          </div>
+        </div>
+      </nav>
+
+      <div class="container mt-4">
+        <div class="row">
+          <div class="col-md-3">
+            <div class="card text-center">
+              <div class="card-body">
+                <h5>Total Treks</h5>
+
+                <h2>{{ all_treks|length }}</h2>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-3">
+            <div class="card text-center">
+              <div class="card-body">
+                <h5>Total Users</h5>
+
+                <h2>{{ total_users }}</h2>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-3">
+            <div class="card text-center">
+              <div class="card-body">
+                <h5>Total Staffs</h5>
+
+                <h2>{{ total_staff }}</h2>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-3">
+            <div class="card text-center">
+              <div class="card-body">
+                <h5>Total Bookings</h5>
+
+                <h2>{{ total_bookings }}</h2>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-5">
+          <h3>Quick Actions</h3>
+
+          <a href="/add_trek" class="btn btn-primary"> Add Trek </a>
+
+          <a href="/staff_management" class="btn btn-primary"> Staff </a>
+
+          <a href="/user_management" class="btn btn-primary"> Users </a>
+        </div>
+
+        <div class="card mt-5">
+          <div class="card-body">
+            <h3>All Treks</h3>
+
+            <div style="max-height: 450px; overflow-y: auto">
+              <table class="table table-bordered">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Location</th>
+                    <th>Difficulty</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  {% for trek in all_treks %}
+
+                  <tr>
+                    <td>{{ trek.trek_id }}</td>
+
+                    <td>{{ trek.trek_name }}</td>
+
+                    <td>{{ trek.location }}</td>
+
+                    <td>{{ trek.difficulty }}</td>
+
+                    <td>{{ trek.status }}</td>
+
+                    <td>
+                      <a
+                        href="/edit_trek/{{ trek.trek_id }}"
+                        class="btn btn-primary btn-sm"
+                      >
+                        Edit
+                      </a>
+
+                      <a
+                        href="/delete_trek/{{ trek.trek_id }}"
+                        class="btn btn-danger btn-sm"
+                      >
+                        Delete
+                      </a>
+                    </td>
+                  </tr>
+
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="card mt-5">
+          <div class="card-body">
+            <h3>Booking Records</h3>
+
+            <div style="max-height: 450px; overflow-y: auto">
+              <table class="table table-bordered">
+                <thead>
+                  <tr>
+                    <th>Booking ID</th>
+                    <th>User</th>
+                    <th>Trek</th>
+                    <th>Booking Date</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  {% for booking in bookings %}
+
+                  <tr>
+                    <td>{{ booking.booking_id }}</td>
+
+                    <td>{{ booking.user.username }}</td>
+
+                    <td>{{ booking.trek.trek_name }}</td>
+
+                    <td>{{ booking.booking_date.strftime("%d-%m-%Y") }}</td>
+
+                    <td>{{ booking.status }}</td>
+                  </tr>
+
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>
