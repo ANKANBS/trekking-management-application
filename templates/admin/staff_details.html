@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Staff Details</title>
+
+    <link rel="stylesheet" href="/static/style.css" />
+
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+      integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB"
+      crossorigin="anonymous"
+    />
+  </head>
+
+  <body>
+    <div id="main">
+      <nav class="navbar navbar-light bg-light">
+        <div class="container">
+          <span class="navbar-brand"> Staff Details </span>
+
+          <a href="/admin" class="btn btn-secondary"> Back to Dashboard </a>
+        </div>
+      </nav>
+
+      <div class="container mt-4">
+        <div class="card">
+          <div class="card-body">
+            <h3>Staff Information</h3>
+
+            <table class="table table-bordered">
+              <tr>
+                <th>ID</th>
+                <td>{{ staff.id }}</td>
+              </tr>
+
+              <tr>
+                <th>Username</th>
+                <td>{{ staff.username }}</td>
+              </tr>
+
+              <tr>
+                <th>Email</th>
+                <td>{{ staff.email }}</td>
+              </tr>
+
+              <tr>
+                <th>Approval Status</th>
+                <td>{{ staff.approval_status }}</td>
+              </tr>
+
+              <tr>
+                <th>Blacklisted</th>
+                <td>{{ "Yes" if staff.is_blacklisted else "No" }}</td>
+              </tr>
+            </table>
+          </div>
+        </div>
+
+        <div class="card mt-4">
+          <div class="card-body">
+            <h3>Assigned Treks</h3>
+
+            <div style="max-height: 450px; overflow-y: auto">
+              <table class="table table-bordered">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Location</th>
+                    <th>Difficulty</th>
+                    <th>Start Date</th>
+                    <th>End Date</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  {% if assigned_treks %} {% for trek in assigned_treks %}
+
+                  <tr>
+                    <td>{{ trek.trek_id }}</td>
+
+                    <td>{{ trek.trek_name }}</td>
+
+                    <td>{{ trek.location }}</td>
+
+                    <td>{{ trek.difficulty }}</td>
+
+                    <td>{{ trek.start_date }}</td>
+
+                    <td>{{ trek.end_date }}</td>
+
+                    <td>{{ trek.status }}</td>
+                  </tr>
+
+                  {% endfor %} {% else %}
+
+                  <h2>No trek assigned.</h2>
+                  
+                  {% endif %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

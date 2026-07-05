@@ -12,7 +12,6 @@ def login():
 
         email = request.form.get("email")
         password = request.form.get("password")
-
         user = User.query.filter_by(email=email).first()
 
         if not user:
@@ -25,13 +24,10 @@ def login():
             return "Incorrect password"
 
         if user.role == "staff":
-
             if user.approval_status == "Rejected":
                 return "Your staff registration request has been rejected by the admin."
-
             if not user.is_approved:
                 return "Waiting for admin approval."
-
             return redirect(url_for("staff", user_id=user.id))
 
         elif user.role == "admin":
@@ -46,6 +42,7 @@ def login():
 @app.route("/register", methods=["GET", "POST"])
 def register():
     if request.method == "POST":
+        
         username = request.form.get("username")
         email = request.form.get("email")
         password = request.form.get("password")
@@ -83,12 +80,11 @@ def register():
 
     return render_template("registration.html") 
 
-#   --------------  --------------   #
-
 #   -------------- Admin --------------   #
 
 @app.route("/admin")
 def admin():
+
     this_user = User.query.filter_by(role="admin").first()
 
     all_treks = Trek.query.all()
@@ -104,6 +100,7 @@ def admin():
             for booking in trek.bookings:
 
                 if booking.status == "Booked":
+
                     booking.status = "Completed"
 
         elif trek.start_date <= today <= trek.end_date:
@@ -120,9 +117,11 @@ def admin():
 
     total_staff = User.query.filter_by(role="staff").count()
 
-    total_bookings = Booking.query.count()
+    total_bookings = Booking.query.filter_by(status="Booked").count()
 
-    bookings = Booking.query.order_by(Booking.booking_date.desc()).all()
+    bookings = Booking.query.filter_by(status="Booked").order_by(Booking.booking_date.desc()).all()
+
+    trek_history = Booking.query.filter(Booking.status != "Booked").order_by(Booking.booking_date.desc()).all()
 
     return render_template(
         "admin/admin_dash.html",
@@ -131,9 +130,9 @@ def admin():
         total_users=total_users,
         total_staff=total_staff,
         total_bookings=total_bookings,
-        bookings=bookings
+        bookings=bookings,
+        trek_history=trek_history
     )
-
 
 @app.route("/add_trek", methods=["GET", "POST"])
 def add_trek():
@@ -346,11 +345,89 @@ def delete_trek(trek_id):
 
     return redirect("/admin")
 
+@app.route("/admin_search")
+def admin_search():
 
-#   ----------- End of Admin page --------------   # 
+    keyword = request.args.get("search")
+
+    if not keyword:
+        return redirect("/admin")
+
+    keyword = keyword.strip()
+
+    trek = Trek.query.filter(Trek.trek_name.ilike(f"%{keyword}%")).first()
+
+    if trek:
+        return redirect(url_for("trek_details", trek_id=trek.trek_id))
+
+    staff = User.query.filter_by(role="staff", username=keyword).first()
+
+    if not staff and keyword.isdigit():
+        staff = User.query.filter_by(role="staff", id=int(keyword)).first()
+
+    if staff:
+        return redirect(url_for("staff_details", staff_id=staff.id))
+
+    user = User.query.filter_by(role="user", username=keyword).first()
+
+    if not user and keyword.isdigit():
+        user = User.query.filter_by(role="user", id=int(keyword)).first()
+
+    if user:
+        return redirect(url_for("user_details", user_id=user.id))
+
+    return "No matching Trek, Staff or User found."
 
 
-#   ----------- User page ------------- #
+@app.route("/trek_details/<int:trek_id>")
+def trek_details(trek_id):
+
+    trek = Trek.query.get_or_404(trek_id)
+
+    assigned_staff = User.query.get(trek.staff_id) if trek.staff_id else None
+
+    bookings = Booking.query.filter_by(trek_id=trek.trek_id).all()
+
+    return render_template(
+        "admin/trek_details.html",
+        trek=trek,
+        assigned_staff=assigned_staff,
+        bookings=bookings
+    )
+
+@app.route("/staff_details/<int:staff_id>")
+def staff_details(staff_id):
+
+    staff = User.query.get_or_404(staff_id)
+
+    if staff.role != "staff":
+        return redirect("/admin")
+
+    assigned_treks = Trek.query.filter_by(staff_id=staff.id).all()
+
+    return render_template(
+        "admin/staff_details.html",
+        staff=staff,
+        assigned_treks=assigned_treks
+    )
+
+@app.route("/user_details/<int:user_id>")
+def user_details(user_id):
+
+    user = User.query.get_or_404(user_id)
+
+    if user.role != "user":
+        return redirect("/admin")
+
+    bookings = Booking.query.filter_by(user_id=user.id).order_by(Booking.booking_date.desc()).all()
+
+    return render_template(
+        "admin/user_details.html",
+        user=user,
+        bookings=bookings
+    )
+
+#   -------------- User --------------   #
 
 @app.route("/user/<int:user_id>")
 def user(user_id):
@@ -362,20 +439,11 @@ def user(user_id):
 
     available_treks = Trek.query.filter_by(status="Open").all()
 
-    my_bookings = Booking.query.filter_by(
-        user_id=this_user.id,
-        status="Booked"
-    ).all()
+    my_bookings = Booking.query.filter_by(user_id=this_user.id, status="Booked").all()
 
-    booking_history = Booking.query.filter(
-        Booking.user_id == this_user.id,
-        Booking.status != "Booked"
-    ).all()
+    booking_history = Booking.query.filter(Booking.user_id == this_user.id, Booking.status != "Booked").all()
 
-    completed_treks = Booking.query.filter_by(
-        user_id=this_user.id,
-        status="Completed"
-    ).count()
+    completed_treks = Booking.query.filter_by(user_id=this_user.id, status="Completed").count()
 
     return render_template(
         "user/user_dash.html",
@@ -403,20 +471,12 @@ def book_trek(user_id, trek_id):
     if trek.available_slots <= 0:
         return "No slots available."
 
-    existing_booking = Booking.query.filter_by(
-        user_id=this_user.id,
-        trek_id=trek.trek_id,
-        status="Booked"
-    ).first()
+    existing_booking = Booking.query.filter_by(user_id=this_user.id, trek_id=trek.trek_id, status="Booked").first()
 
     if existing_booking:
         return "You have already booked this trek."
 
-    booking = Booking(
-        user_id=this_user.id,
-        trek_id=trek.trek_id,
-        status="Booked"
-    )
+    booking = Booking(user_id=this_user.id, trek_id=trek.trek_id, status="Booked")
 
     db.session.add(booking)
 
@@ -451,9 +511,32 @@ def cancel_booking(user_id, booking_id):
     return redirect(url_for("user", user_id=this_user.id))
 
 
-#   ----------- End of User page --------------   # 
+@app.route("/user_search/<int:user_id>")
+def user_search(user_id):
+    
+    this_user = User.query.get_or_404(user_id)
 
-#   ----------- Staff page ------------- #
+    if this_user.role != "user":
+        return redirect("/")
+
+    keyword = request.args.get("search")
+
+    if not keyword:
+        return redirect(url_for("user", user_id=this_user.id))
+
+    keyword = keyword.lower()
+
+    treks = Trek.query.filter(
+        db.or_(
+            Trek.trek_name.ilike(f"%{keyword}%"),
+            Trek.location.ilike(f"%{keyword}%"),
+            Trek.difficulty.ilike(f"%{keyword}%")
+        )).all()
+
+    return render_template("user/search_result.html", this_user=this_user, treks=treks, keyword=keyword)
+
+
+#   -------------- Staff --------------   #
 
 @app.route("/staff/<int:user_id>")
 def staff(user_id):
@@ -463,9 +546,7 @@ def staff(user_id):
     if this_staff.role != "staff":
         return redirect("/")
 
-    assigned_treks = Trek.query.filter_by(
-        staff_id=this_staff.id
-    ).all()
+    assigned_treks = Trek.query.filter_by(staff_id=this_staff.id).all()
 
     total_trekkers = 0
 
@@ -500,16 +581,9 @@ def participants(trek_id):
 
     trek = Trek.query.get_or_404(trek_id)
 
-    participants = Booking.query.filter_by(
-        trek_id=trek_id,
-        status="Booked"
-    ).all()
+    participants = Booking.query.filter_by(trek_id=trek_id,status="Booked").all()
 
-    return render_template(
-        "staff/participants.html",
-        trek=trek,
-        participants=participants
-    )
+    return render_template("staff/participants.html", trek=trek, participants=participants)
 
 @app.route("/update_trek/<int:trek_id>", methods=["GET", "POST"])
 def update_trek(trek_id):
@@ -526,59 +600,37 @@ def update_trek(trek_id):
 
         return redirect(url_for("staff", user_id=trek.staff_id))
 
-    return render_template(
-        "staff/update_trek.html",
-        trek=trek
-    )
+    return render_template("staff/update_trek.html", trek=trek)
 
+#   -------------- Edit Profile --------------   #
 
+@app.route("/edit_profile/<int:user_id>", methods=["GET", "POST"])
+def edit_profile(user_id):
 
-#   ----------- End of Staff page --------------   # 
+    user = User.query.get_or_404(user_id)
 
+    if request.method == "POST":
 
-@app.route("/search")
-def search():
+        user.username = request.form.get("username")
+        user.email = request.form.get("email")
 
-    keyword = request.args.get("search")
+        password = request.form.get("password")
 
-    if not keyword:
-        return redirect("/admin")
+        if password:
+            user.password = password
 
-    keyword = keyword.lower()
+        db.session.commit()
 
-    treks = []
-    users = []
-    staffs = []
+        if user.role == "staff":
+            return redirect(url_for("staff", user_id=user.id))
 
-    for trek in Trek.query.all():
+        return redirect(url_for("user", user_id=user.id))
 
-        if (
-            keyword in trek.trek_name.lower()
-            or keyword in trek.location.lower()
-        ):
-            treks.append(trek)
+    return render_template("edit_profile.html", user=user)
 
-    for user in User.query.filter_by(role="user").all():
-
-        if (
-            keyword in user.username.lower()
-            or keyword in user.email.lower()
-        ):
-            users.append(user)
-
-    for staff in User.query.filter_by(role="staff").all():
-
-        if (
-            keyword in staff.username.lower()
-            or keyword in staff.email.lower()
-        ):
-            staffs.append(staff)
-
-    return render_template("admin/search.html", keyword=keyword, treks=treks, users=users, staffs=staffs)
-
+#   -------------- Logout --------------   #
 
 @app.route("/logout")
 def logout():
-
     return redirect("/")
 
