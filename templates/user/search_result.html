@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Search Results</title>
+
+    <link rel="stylesheet" href="/static/style.css" />
+
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+      integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB"
+      crossorigin="anonymous"
+    />
+  </head>
+
+  <body>
+    <div id="main">
+      <nav class="navbar navbar-light bg-light">
+        <div class="container">
+          <span class="navbar-brand"> Search Results </span>
+
+          <a href="/user/{{ this_user.id }}" class="btn btn-secondary">Back to Dashboard</a>
+        </div>
+      </nav>
+
+      <div class="container mt-4">
+        <h3>Results for "{{ keyword }}"</h3>
+
+        <div style="max-height: 500px; overflow-y: auto">
+          <table class="table table-bordered">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Location</th>
+                <th>Difficulty</th>
+                <th>Duration</th>
+                <th>Available Slots</th>
+                <th>Start Date</th>
+                <th>End Date</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              {% if treks %} {% for trek in treks %}
+
+              <tr>
+                <td>{{ trek.trek_name }}</td>
+
+                <td>{{ trek.location }}</td>
+
+                <td>{{ trek.difficulty }}</td>
+
+                <td>{{ trek.duration }} Days</td>
+
+                <td>{{ trek.available_slots }}/{{ trek.total_slots }}</td>
+
+                <td>{{ trek.start_date }}</td>
+
+                <td>{{ trek.end_date }}</td>
+
+                <td>{{ trek.status }}</td>
+              </tr>
+
+              {% endfor %} {% else %}
+              
+              <h2>No trek found.</h2>
+              
+              {% endif %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>
