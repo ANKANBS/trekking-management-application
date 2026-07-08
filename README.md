@@ -127,9 +127,9 @@ trekking-management-application/
 |
 ├── app.py
 ├── config.py
-├── requirements.txt
 ├── .gitignore
-└── README.md
+├── README.md
+└── requirements.txt
 ```
 
 ---
