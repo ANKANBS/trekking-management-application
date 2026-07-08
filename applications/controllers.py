@@ -355,23 +355,42 @@ def admin_search():
 
     keyword = keyword.strip()
 
-    trek = Trek.query.filter(Trek.trek_name.ilike(f"%{keyword}%")).first()
+    
+    trek = Trek.query.filter(
+        Trek.trek_name.ilike(f"%{keyword}%")
+    ).first()
 
     if trek:
         return redirect(url_for("trek_details", trek_id=trek.trek_id))
 
-    staff = User.query.filter_by(role="staff", username=keyword).first()
+    
+    staff = User.query.filter(
+        User.role == "staff",
+        User.username.ilike(f"%{keyword}%")
+    ).first()
 
+    
     if not staff and keyword.isdigit():
-        staff = User.query.filter_by(role="staff", id=int(keyword)).first()
+        staff = User.query.filter_by(
+            role="staff",
+            id=int(keyword)
+        ).first()
 
     if staff:
         return redirect(url_for("staff_details", staff_id=staff.id))
 
-    user = User.query.filter_by(role="user", username=keyword).first()
+    
+    user = User.query.filter(
+        User.role == "user",
+        User.username.ilike(f"%{keyword}%")
+    ).first()
 
+    
     if not user and keyword.isdigit():
-        user = User.query.filter_by(role="user", id=int(keyword)).first()
+        user = User.query.filter_by(
+            role="user",
+            id=int(keyword)
+        ).first()
 
     if user:
         return redirect(url_for("user_details", user_id=user.id))

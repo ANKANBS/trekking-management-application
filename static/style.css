@@ -3,7 +3,8 @@
 }
 
 #main {
-    border: 2px sloid black;
+    border: 2px solid black;
+    min-height: 100vh;
 }
 
 #box {
