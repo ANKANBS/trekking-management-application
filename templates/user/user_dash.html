@@ -141,55 +141,39 @@
       <div class="container mt-5">
         <div class="card">
           <div class="card-body">
-            <h3>Available Treks</h3>
+            <h3>Trekking History</h3>
 
             <div>
               <table class="table table-bordered">
                 <thead>
                   <tr>
-                    <th>Name</th>
+                    <th>Trek Name</th>
                     <th>Location</th>
-                    <th>Difficulty</th>
-                    <th>Slots</th>
+                    <th>Booking Date</th>
                     <th>Start Date</th>
                     <th>End Date</th>
-                    <th>Status</th>
-                    <th>Action</th>
+                    <th>Booking Status</th>
+                    <th>Trek Status</th>
                   </tr>
                 </thead>
 
                 <tbody>
-                  {% for trek in available_treks %}
+                  {% for booking in booking_history %}
 
                   <tr>
-                    <td>{{ trek.trek_name }}</td>
+                    <td>{{ booking.trek.trek_name }}</td>
 
-                    <td>{{ trek.location }}</td>
+                    <td>{{ booking.trek.location }}</td>
 
-                    <td>{{ trek.difficulty }}</td>
+                    <td>{{ booking.booking_date.strftime("%d-%m-%Y") }}</td>
 
-                    <td>{{ trek.available_slots }}</td>
+                    <td>{{ booking.trek.start_date.strftime("%d-%m-%Y") }}</td>
 
-                    <td>{{ trek.start_date }}</td>
+                    <td>{{ booking.trek.end_date.strftime("%d-%m-%Y") }}</td>
 
-                    <td>{{ trek.end_date }}</td>
+                    <td>{{ booking.status }}</td>
 
-                    <td>{{ trek.status }}</td>
-
-                    <td>
-                      {% if trek.available_slots == 0 %} Full {% elif
-                      trek.trek_id in booked_trek_ids %} Already Booked {% else
-                      %}
-
-                      <a
-                        href="/book/{{ this_user.id }}/{{ trek.trek_id }}"
-                        class="btn btn-primary btn-sm"
-                      >
-                        Book
-                      </a>
-
-                      {% endif %}
-                    </td>
+                    <td>{{ booking.trek.status }}</td>
                   </tr>
 
                   {% endfor %}

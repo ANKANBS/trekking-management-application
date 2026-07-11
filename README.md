@@ -11,7 +11,7 @@ The application allows users to register, book trekking events, and track their 
 
 # Overview
 
-The Trekking Management System is designed to simplify trekking event management through three different user roles:
+The Trekking Management System is designed through three different user roles:
 
 - User
 - Trek Staff
@@ -22,6 +22,27 @@ Each role has its own dashboard and permissions.
 ---
 
 # Features
+
+## Admin
+
+- Admin dashboard
+- Create new treks
+- Edit trek information
+- Delete treks
+- Manage users
+- Manage staffs
+- Approve or reject staff registration
+- Blacklist and unblacklist users
+- Blacklist and unblacklist staff
+- Assign staff to treks
+- View booking records
+- View trekking history
+- Search
+  - Trek by Name
+  - Staff by Username or ID
+  - User by Username or ID
+
+---
 
 ## User
 
@@ -50,27 +71,6 @@ Each role has its own dashboard and permissions.
 
 ---
 
-## Admin
-
-- Admin dashboard
-- Create new treks
-- Edit trek information
-- Delete treks
-- Manage users
-- Manage staff
-- Approve or reject staff registration
-- Blacklist and unblacklist users
-- Blacklist and unblacklist staff
-- Assign staff to treks
-- View booking records
-- View trekking history
-- Search
-  - Trek by Name
-  - Staff by Username or ID
-  - User by Username or ID
-
----
-
 # Technologies Used
 
 - Python
@@ -86,7 +86,7 @@ Each role has its own dashboard and permissions.
 
 # Database
 
-The project uses SQLite.
+I have used SQLite3 for project database creation.
 
 Main tables include:
 
@@ -123,11 +123,11 @@ trekking-management-application/
 │   ├── staff/
 │   ├── user/
 │   ├── login.html
-│   └── register.html
+│   └── registration.html
 |
+├── .gitignore
 ├── app.py
 ├── config.py
-├── .gitignore
 ├── README.md
 └── requirements.txt
 ```
@@ -139,7 +139,7 @@ trekking-management-application/
 Clone the repository
 
 ```bash
-git clone https://github.com/yourusername/trekking-management-application.git
+git clone https://github.com/24f2007310/trekking-management-application.git
 ```
 
 Move into the project
@@ -180,8 +180,8 @@ http://127.0.0.1:5000
 
 # Booking Workflow
 
-1. User registers
-2. User logs in
+1. User registrations
+2. User login
 3. User searches available treks
 4. User books a trek
 5. Slots decrease automatically

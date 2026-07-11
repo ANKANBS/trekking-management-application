@@ -76,9 +76,9 @@
                         type="number"
                         name="total_slots"
                         class="form-control"
-                        min="1"
                         value="{{ trek.total_slots }}"
-                        readonly
+                        min="1"
+                        required
                       />
                     </div>
 
@@ -89,9 +89,9 @@
                         type="number"
                         name="available_slots"
                         class="form-control"
+                        value="{{ trek.available_slots }}"
                         min="0"
                         max="{{ trek.total_slots }}"
-                        value="{{ trek.available_slots }}"
                         required
                       />
                     </div>
@@ -124,57 +124,14 @@
                   </div>
 
                   <div class="mb-3">
-                    <label class="form-label"> Trek Status </label>
+                    <label class="form-label">Status</label>
 
-                    <select class="form-select" name="status">
-                      <option
-                        value="Open"
-                        {%
-                        if
-                        trek.status=="Open"
-                        %}selected{%
-                        endif
-                        %}
-                      >
-                        Open
-                      </option>
-
-                      <option
-                        value="Ongoing"
-                        {%
-                        if
-                        trek.status=="Ongoing"
-                        %}selected{%
-                        endif
-                        %}
-                      >
-                        Ongoing
-                      </option>
-
-                      <option
-                        value="Completed"
-                        {%
-                        if
-                        trek.status=="Completed"
-                        %}selected{%
-                        endif
-                        %}
-                      >
-                        Completed
-                      </option>
-
-                      <option
-                        value="Closed"
-                        {%
-                        if
-                        trek.status=="Closed"
-                        %}selected{%
-                        endif
-                        %}
-                      >
-                        Closed
-                      </option>
-                    </select>
+                    <input
+                      type="text"
+                      class="form-control"
+                      value="{{ trek.status }}"
+                      readonly
+                    />
                   </div>
 
                   <div class="text-center">

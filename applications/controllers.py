@@ -15,13 +15,13 @@ def login():
         user = User.query.filter_by(email=email).first()
 
         if not user:
-            return "Email not found"
+            return "Email not found."
 
         if user.is_blacklisted:
-            return "Account is blacklisted"
+            return "Account is blacklisted."
 
         if user.password != password:
-            return "Incorrect password"
+            return "Incorrect password."
 
         if user.role == "staff":
             if user.approval_status == "Rejected":
@@ -50,11 +50,11 @@ def register():
 
         user_name = User.query.filter_by(username=username).first()
         if user_name:
-            return "Username already exists"
+            return "Username already exists."
 
         user_email = User.query.filter_by(email=email).first()
         if user_email:
-            return "Email already exists"
+            return "Email already exists."
 
         if role == "staff":
             approved = False
@@ -86,29 +86,21 @@ def register():
 def admin():
 
     this_user = User.query.filter_by(role="admin").first()
-
     all_treks = Trek.query.all()
-
     today = date.today()
 
     for trek in all_treks:
-
         if trek.end_date < today:
-
             trek.status = "Completed"
 
             for booking in trek.bookings:
-
                 if booking.status == "Booked":
-
                     booking.status = "Completed"
 
         elif trek.start_date <= today <= trek.end_date:
-
             trek.status = "Ongoing"
 
         else:
-
             trek.status = "Open"
 
     db.session.commit()
@@ -152,14 +144,13 @@ def add_trek():
         existing_trek = Trek.query.filter_by(trek_name=trek_name).first()
 
         if existing_trek:
-            return "Trek already exists"
+            return "Trek already exists."
 
         if end_date < start_date:
-            return "End date cannot be before start date"
+            return "End date cannot be before start date."
 
         if total_slots <= 0:
-            return "Total slots must be greater than 0"
-
+            return "Total slots must be greater than 0."
 
         trek = Trek(
             trek_name=trek_name,
@@ -192,8 +183,7 @@ def user_management():
 @app.route("/blacklist_user/<int:user_id>")
 def blacklist_user(user_id):
 
-    user = User.query.get_or_404(user_id)
-
+    user = User.query.get(user_id)
     user.is_blacklisted = True
 
     db.session.commit()
@@ -204,8 +194,7 @@ def blacklist_user(user_id):
 @app.route("/unblacklist_user/<int:user_id>")
 def unblacklist_user(user_id):
 
-    user = User.query.get_or_404(user_id)
-
+    user = User.query.get(user_id)
     user.is_blacklisted = False
 
     db.session.commit()
@@ -224,7 +213,7 @@ def staff_management():
 @app.route("/approve_staff/<int:user_id>")
 def approve_staff(user_id):
 
-    staff = User.query.get_or_404(user_id)
+    staff = User.query.get(user_id)
 
     staff.is_approved = True
     staff.approval_status = "Approved"
@@ -237,7 +226,7 @@ def approve_staff(user_id):
 @app.route("/reject_staff/<int:user_id>")
 def reject_staff(user_id):
 
-    staff = User.query.get_or_404(user_id)
+    staff = User.query.get(user_id)
 
     staff.is_approved = False
     staff.approval_status = "Rejected"
@@ -250,8 +239,7 @@ def reject_staff(user_id):
 @app.route("/blacklist_staff/<int:user_id>")
 def blacklist_staff(user_id):
 
-    staff = User.query.get_or_404(user_id)
-
+    staff = User.query.get(user_id)
     staff.is_blacklisted = True
 
     db.session.commit()
@@ -262,8 +250,7 @@ def blacklist_staff(user_id):
 @app.route("/unblacklist_staff/<int:user_id>")
 def unblacklist_staff(user_id):
 
-    staff = User.query.get_or_404(user_id)
-
+    staff = User.query.get(user_id)
     staff.is_blacklisted = False
 
     db.session.commit()
@@ -274,16 +261,13 @@ def unblacklist_staff(user_id):
 @app.route("/assign_staff/<int:staff_id>", methods=["GET", "POST"])
 def assign_staff(staff_id):
 
-    staff = User.query.get_or_404(staff_id)
-
+    staff = User.query.get(staff_id)
     treks = Trek.query.all()
 
     if request.method == "POST":
 
         trek_id = request.form.get("trek_id")
-
-        trek = Trek.query.get_or_404(trek_id)
-
+        trek = Trek.query.get(trek_id)
         trek.staff_id = staff.id
 
         db.session.commit()
@@ -296,7 +280,7 @@ def assign_staff(staff_id):
 @app.route("/edit_trek/<int:trek_id>", methods=["GET", "POST"])
 def edit_trek(trek_id):
 
-    trek = Trek.query.get_or_404(trek_id)
+    trek = Trek.query.get(trek_id)
 
     if request.method == "POST":
 
@@ -304,10 +288,7 @@ def edit_trek(trek_id):
         trek.difficulty = request.form.get("difficulty")
         trek.duration = int(request.form.get("duration"))
         trek.total_slots = int(request.form.get("total_slots"))
-        booked_count = Booking.query.filter_by(
-            trek_id=trek.trek_id,
-            status="Booked"
-        ).count()
+        booked_count = Booking.query.filter_by(trek_id=trek.trek_id, status="Booked").count()
 
         trek.available_slots = trek.total_slots - booked_count
 
@@ -336,7 +317,7 @@ def edit_trek(trek_id):
 @app.route("/delete_trek/<int:trek_id>")
 def delete_trek(trek_id):
 
-    trek = Trek.query.get_or_404(trek_id)
+    trek = Trek.query.get(trek_id)
 
     Booking.query.filter_by(trek_id=trek_id).delete(synchronize_session=False)
 
@@ -355,42 +336,25 @@ def admin_search():
 
     keyword = keyword.strip()
 
-    
-    trek = Trek.query.filter(
-        Trek.trek_name.ilike(f"%{keyword}%")
-    ).first()
+    trek = Trek.query.filter(Trek.trek_name.ilike(f"%{keyword}%")).first()
 
     if trek:
         return redirect(url_for("trek_details", trek_id=trek.trek_id))
 
     
-    staff = User.query.filter(
-        User.role == "staff",
-        User.username.ilike(f"%{keyword}%")
-    ).first()
+    staff = User.query.filter(User.role == "staff", User.username.ilike(f"%{keyword}%")).first()
 
-    
     if not staff and keyword.isdigit():
-        staff = User.query.filter_by(
-            role="staff",
-            id=int(keyword)
-        ).first()
+        staff = User.query.filter_by(role="staff", id=int(keyword)).first()
 
     if staff:
         return redirect(url_for("staff_details", staff_id=staff.id))
 
     
-    user = User.query.filter(
-        User.role == "user",
-        User.username.ilike(f"%{keyword}%")
-    ).first()
+    user = User.query.filter(User.role == "user", User.username.ilike(f"%{keyword}%")).first()
 
-    
     if not user and keyword.isdigit():
-        user = User.query.filter_by(
-            role="user",
-            id=int(keyword)
-        ).first()
+        user = User.query.filter_by(role="user", id=int(keyword)).first()
 
     if user:
         return redirect(url_for("user_details", user_id=user.id))
@@ -401,10 +365,8 @@ def admin_search():
 @app.route("/trek_details/<int:trek_id>")
 def trek_details(trek_id):
 
-    trek = Trek.query.get_or_404(trek_id)
-
+    trek = Trek.query.get(trek_id)
     assigned_staff = User.query.get(trek.staff_id) if trek.staff_id else None
-
     bookings = Booking.query.filter_by(trek_id=trek.trek_id).all()
 
     return render_template(
@@ -417,7 +379,7 @@ def trek_details(trek_id):
 @app.route("/staff_details/<int:staff_id>")
 def staff_details(staff_id):
 
-    staff = User.query.get_or_404(staff_id)
+    staff = User.query.get(staff_id)
 
     if staff.role != "staff":
         return redirect("/admin")
@@ -433,7 +395,7 @@ def staff_details(staff_id):
 @app.route("/user_details/<int:user_id>")
 def user_details(user_id):
 
-    user = User.query.get_or_404(user_id)
+    user = User.query.get(user_id)
 
     if user.role != "user":
         return redirect("/admin")
@@ -451,7 +413,7 @@ def user_details(user_id):
 @app.route("/user/<int:user_id>")
 def user(user_id):
 
-    this_user = User.query.get_or_404(user_id)
+    this_user = User.query.get(user_id)
 
     if this_user.role != "user":
         return redirect("/")
@@ -460,7 +422,7 @@ def user(user_id):
 
     my_bookings = Booking.query.filter_by(user_id=this_user.id, status="Booked").all()
 
-    booking_history = Booking.query.filter(Booking.user_id == this_user.id, Booking.status != "Booked").all()
+    booking_history = Booking.query.filter(Booking.user_id == this_user.id, Booking.status == "Completed" ).all()
 
     completed_treks = Booking.query.filter_by(user_id=this_user.id, status="Completed").count()
 
@@ -477,12 +439,12 @@ def user(user_id):
 @app.route("/book/<int:user_id>/<int:trek_id>")
 def book_trek(user_id, trek_id):
 
-    this_user = User.query.get_or_404(user_id)
+    this_user = User.query.get(user_id)
 
     if this_user.role != "user":
         return redirect("/")
 
-    trek = Trek.query.get_or_404(trek_id)
+    trek = Trek.query.get(trek_id)
 
     if trek.status != "Open":
         return "This trek is not open for booking."
@@ -509,20 +471,18 @@ def book_trek(user_id, trek_id):
 @app.route("/cancel_booking/<int:user_id>/<int:booking_id>")
 def cancel_booking(user_id, booking_id):
 
-    this_user = User.query.get_or_404(user_id)
+    this_user = User.query.get(user_id)
 
     if this_user.role != "user":
         return redirect("/")
 
-    booking = Booking.query.get_or_404(booking_id)
+    booking = Booking.query.get(booking_id)
 
     if booking.user_id != this_user.id:
         return "Unauthorized"
 
     if booking.status == "Booked":
-
         booking.status = "Cancelled"
-
         booking.trek.available_slots += 1
 
         db.session.commit()
@@ -533,7 +493,7 @@ def cancel_booking(user_id, booking_id):
 @app.route("/user_search/<int:user_id>")
 def user_search(user_id):
     
-    this_user = User.query.get_or_404(user_id)
+    this_user = User.query.get(user_id)
 
     if this_user.role != "user":
         return redirect("/")
@@ -560,7 +520,7 @@ def user_search(user_id):
 @app.route("/staff/<int:user_id>")
 def staff(user_id):
 
-    this_staff = User.query.get_or_404(user_id)
+    this_staff = User.query.get(user_id)
 
     if this_staff.role != "staff":
         return redirect("/")
@@ -581,7 +541,6 @@ def staff(user_id):
             completed_treks += 1
 
         for booking in trek.bookings:
-
             if booking.status == "Booked":
                 total_trekkers += 1
 
@@ -598,8 +557,7 @@ def staff(user_id):
 @app.route("/participants/<int:trek_id>")
 def participants(trek_id):
 
-    trek = Trek.query.get_or_404(trek_id)
-
+    trek = Trek.query.get(trek_id)
     participants = Booking.query.filter_by(trek_id=trek_id,status="Booked").all()
 
     return render_template("staff/participants.html", trek=trek, participants=participants)
@@ -607,13 +565,12 @@ def participants(trek_id):
 @app.route("/update_trek/<int:trek_id>", methods=["GET", "POST"])
 def update_trek(trek_id):
 
-    trek = Trek.query.get_or_404(trek_id)
+    trek = Trek.query.get(trek_id)
 
     if request.method == "POST":
 
+        trek.total_slots = int(request.form.get("total_slots"))
         trek.available_slots = int(request.form.get("available_slots"))
-
-        trek.status = request.form.get("status")
 
         db.session.commit()
 
@@ -626,13 +583,13 @@ def update_trek(trek_id):
 @app.route("/edit_profile/<int:user_id>", methods=["GET", "POST"])
 def edit_profile(user_id):
 
-    user = User.query.get_or_404(user_id)
+    user = User.query.get(user_id)
 
     if request.method == "POST":
 
         user.username = request.form.get("username")
         user.email = request.form.get("email")
-
+        
         password = request.form.get("password")
 
         if password:
