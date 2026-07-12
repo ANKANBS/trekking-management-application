@@ -64,28 +64,30 @@
                     </select>
                   </div>
 
-                  <div class="mb-3">
-                    <label class="form-label">Duration (Days)</label>
+                  <div class="row">
+                    <div class="col-md-6 mb-3">
+                      <label class="form-label"> Duration (Days) </label>
 
-                    <input
-                      type="number"
-                      name="duration"
-                      min="1"
-                      class="form-control"
-                      required
-                    />
-                  </div>
+                      <input
+                        type="number"
+                        name="duration"
+                        class="form-control"
+                        min="1"
+                        required
+                      />
+                    </div>
 
-                  <div class="mb-3">
-                    <label class="form-label">Total Slots</label>
+                    <div class="col-md-6 mb-3">
+                      <label class="form-label"> Total Slots </label>
 
-                    <input
-                      type="number"
-                      name="total_slots"
-                      min="1"
-                      class="form-control"
-                      required
-                    />
+                      <input
+                        type="number"
+                        name="total_slots"
+                        class="form-control"
+                        min="1"
+                        required
+                      />
+                    </div>
                   </div>
 
                   <div class="row">
@@ -110,6 +112,18 @@
                         required
                       />
                     </div>
+                  </div>
+
+                  <div class="mb-3">
+                    <label class="form-label">Trek Status</label>
+
+                    <select class="form-select" name="status" required>
+                      <option value="" selected disabled>Select Status</option>
+                      <option value="Open">Open</option>
+                      <option value="Ongoing">Ongoing</option>
+                      <option value="Completed">Completed</option>
+                      <option value="Closed">Closed</option>
+                    </select>
                   </div>
 
                   <div class="text-center">

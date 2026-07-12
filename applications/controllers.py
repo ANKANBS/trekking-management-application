@@ -87,23 +87,6 @@ def admin():
 
     this_user = User.query.filter_by(role="admin").first()
     all_treks = Trek.query.all()
-    today = date.today()
-
-    for trek in all_treks:
-        if trek.end_date < today:
-            trek.status = "Completed"
-
-            for booking in trek.bookings:
-                if booking.status == "Booked":
-                    booking.status = "Completed"
-
-        elif trek.start_date <= today <= trek.end_date:
-            trek.status = "Ongoing"
-
-        else:
-            trek.status = "Open"
-
-    db.session.commit()
 
     total_users = User.query.filter_by(role="user").count()
 
@@ -133,6 +116,7 @@ def add_trek():
         trek_name = request.form.get("trek_name")
         location = request.form.get("location")
         difficulty = request.form.get("difficulty")
+        status = request.form.get("status")
 
         duration = int(request.form.get("duration"))
         total_slots = int(request.form.get("total_slots"))
@@ -161,7 +145,7 @@ def add_trek():
             available_slots=total_slots,
             start_date=start_date,
             end_date=end_date,
-            status="Open"
+            status=status
         )
 
         db.session.add(trek)
@@ -288,7 +272,14 @@ def edit_trek(trek_id):
         trek.difficulty = request.form.get("difficulty")
         trek.duration = int(request.form.get("duration"))
         trek.total_slots = int(request.form.get("total_slots"))
-        booked_count = Booking.query.filter_by(trek_id=trek.trek_id, status="Booked").count()
+
+        booked_count = Booking.query.filter_by(
+            trek_id=trek.trek_id,
+            status="Booked"
+        ).count()
+
+        if trek.total_slots < booked_count:
+            return "Total slots cannot be less than the number of booked participants."
 
         trek.available_slots = trek.total_slots - booked_count
 
@@ -296,22 +287,27 @@ def edit_trek(trek_id):
 
         trek.end_date = datetime.strptime(request.form.get("end_date"), "%Y-%m-%d").date()
 
-        today = date.today()
+        if trek.end_date < trek.start_date:
+            return "End date cannot be before start date."
 
-        if trek.end_date < today:
-            trek.status = "Completed"
+        trek.status = request.form.get("status")
 
-        elif trek.start_date <= today <= trek.end_date:
-            trek.status = "Ongoing"
+        if trek.status == "Completed":
 
-        else:
-            trek.status = "Open"
+            for booking in trek.bookings:
+
+                if booking.status == "Booked":
+
+                    booking.status = "Completed"
 
         db.session.commit()
 
         return redirect("/admin")
 
-    return render_template("admin/edit_trek.html", trek=trek)
+    return render_template(
+        "admin/edit_trek.html",
+        trek=trek
+    )
 
 
 @app.route("/delete_trek/<int:trek_id>")
@@ -569,8 +565,13 @@ def update_trek(trek_id):
 
     if request.method == "POST":
 
-        trek.total_slots = int(request.form.get("total_slots"))
         trek.available_slots = int(request.form.get("available_slots"))
+        trek.status = request.form.get("status")
+
+        if trek.status == "Completed":
+            for booking in trek.bookings:
+                if booking.status == "Booked":
+                    booking.status = "Completed"
 
         db.session.commit()
 

@@ -137,6 +137,67 @@
           </div>
         </div>
       </div>
+      <div class="container mt-5">
+        <div class="card">
+          <div class="card-body">
+            <h3>Available Treks</h3>
+
+            <div class="table-responsive">
+              <table class="table table-bordered">
+                <thead>
+                  <tr>
+                    <th>Name</th>
+                    <th>Location</th>
+                    <th>Difficulty</th>
+                    <th>Available Slots</th>
+                    <th>Start Date</th>
+                    <th>End Date</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  {% if available_treks %} {% for trek in available_treks %}
+
+                  <tr>
+                    <td>{{ trek.trek_name }}</td>
+
+                    <td>{{ trek.location }}</td>
+
+                    <td>{{ trek.difficulty }}</td>
+
+                    <td>{{ trek.available_slots }}/{{ trek.total_slots }}</td>
+
+                    <td>{{ trek.start_date.strftime("%d-%m-%Y") }}</td>
+
+                    <td>{{ trek.end_date.strftime("%d-%m-%Y") }}</td>
+
+                    <td>{{ trek.status }}</td>
+
+                    <td>
+                      <a
+                        href="/book/{{ this_user.id }}/{{ trek.trek_id }}"
+                        class="btn btn-primary btn-sm"
+                      >
+                        Book
+                      </a>
+                    </td>
+                  </tr>
+
+                  {% endfor %} {% else %}
+
+                  <tr>
+                    <td colspan="8" class="text-center">No treks available.</td>
+                  </tr>
+
+                  {% endif %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
 
       <div class="container mt-5">
         <div class="card">
